@@ -12,7 +12,7 @@ import type { SectionId, ThemeMode } from '../types';
  * The persistent window chrome: title bar, sidebar pane, scrolling content
  * region and status bar.
  *
- * Ownership boundary — the shell owns the window background, the scroll
+ * Ownership boundary, the shell owns the window background, the scroll
  * container, the theme and the mobile drawer. Routed pages own nothing but
  * their own sections, and must not re-declare a background, a max width or a
  * scroll container. Theme state deliberately does not leak: every colour token
@@ -129,7 +129,7 @@ const AppShell = ({ foundCount, children }: AppShellProps) => {
     if (ids.size === 0) return;
 
     // How much of the mid-viewport band each section covers. The band, not the
-    // section, is the denominator — otherwise a long section always loses.
+    // section, is the denominator, otherwise a long section always loses.
     const covered = new Map<SectionId, number>();
 
     const observer = new IntersectionObserver(

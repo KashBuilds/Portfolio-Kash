@@ -148,7 +148,7 @@ const AboutSection = ({ onEmojiClick, clickedEmojis }: AboutSectionProps) => {
               <div className="divide-y divide-line">
                 {experience.map((entry) => {
                   const isOpen = openExperience.has(entry.id);
-                  const range = `${entry.start} — ${entry.end}`;
+                  const range = `${entry.start} to ${entry.end}`;
                   const triggerId = `${EXP}-${entry.id}-trigger`;
                   const panelId = `${EXP}-${entry.id}-panel`;
 

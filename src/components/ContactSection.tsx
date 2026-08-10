@@ -38,7 +38,7 @@ import type { ContactChannel, ContactStatus, SecretEmoji, SocialLink } from '../
  * expressions survive the TS transform unchanged, so Vite still performs
  * its normal build-time substitution.
  *
- * Only the *presence* of each variable is ever inspected — the values are
+ * Only the *presence* of each variable is ever inspected, the values are
  * never logged, rendered or put in the DOM.
  * ------------------------------------------------------------------ */
 
@@ -65,7 +65,7 @@ const IS_CONFIGURED =
 const STATUS_RESET_MS = 5000;
 
 /* ------------------------------------------------------------------ *
- * Static lookups — hoisted so they are not rebuilt on every render.
+ * Static lookups, hoisted so they are not rebuilt on every render.
  * ------------------------------------------------------------------ */
 
 const CHANNEL_ICONS: Record<ContactChannel['kind'], LucideIcon> = {
@@ -227,7 +227,7 @@ const ContactSection: React.FC<ContactSectionProps> = ({ onEmojiClick, clickedEm
 
         <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
           {/* ---------------------------------------------------------- *
-           * Left pane — inspector rows
+           * Left pane, inspector rows
            * ---------------------------------------------------------- */}
           <div className="rounded-md border border-line bg-panel">
             <div className="flex h-9 items-center gap-2 border-b border-line bg-elevated px-3">
@@ -307,7 +307,7 @@ const ContactSection: React.FC<ContactSectionProps> = ({ onEmojiClick, clickedEm
           </div>
 
           {/* ---------------------------------------------------------- *
-           * Right pane — compose window
+           * Right pane, compose window
            * ---------------------------------------------------------- */}
           <div className="rounded-md border border-line bg-panel">
             <div className="flex h-9 items-center gap-2 border-b border-line bg-elevated px-3">

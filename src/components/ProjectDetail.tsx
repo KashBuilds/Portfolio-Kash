@@ -16,7 +16,7 @@ import { getProject, projectLabel, projectStatusLabels } from '../data/projects'
 import type { ProjectScreenshot, ProjectStatus } from '../types';
 
 /* ------------------------------------------------------------------ *
- * Static, hoisted values — never re-created per render.
+ * Static, hoisted values, never re-created per render.
  * ------------------------------------------------------------------ */
 
 /** Status colour lives in the dot only; the label next to it stays `text-ink`. */
@@ -385,8 +385,8 @@ const ProjectDetail: React.FC = () => {
           </motion.header>
 
           {/* Hero media. Rendered only when there is something to show: real
-              artwork, a video, or a deliberate "classified" redaction. A project
-              that simply has no screenshots gets no panel at all — an empty
+              artwork, a video or a deliberate "classified" redaction. A project
+              that simply has no screenshots gets no panel at all, an empty
               16:9 box with the title in it is worse than starting on the copy. */}
           {hasHeroMedia ? (
           <div className="relative mt-6 overflow-hidden rounded-lg border border-line bg-inset">
@@ -423,7 +423,7 @@ const ProjectDetail: React.FC = () => {
                   ))}
                 </div>
                 <p className="max-w-xs text-center text-xs text-ink-faint">
-                  Internal client system — screenshots withheld
+                  Internal client system, screenshots withheld
                 </p>
               </div>
             ) : null}
@@ -445,7 +445,7 @@ const ProjectDetail: React.FC = () => {
 
           {/* Body: main column + inspector rail */}
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-10">
-            {/* Inspector rail — first in the DOM so it reads as a summary on
+            {/* Inspector rail, first in the DOM so it reads as a summary on
                 narrow screens, second column from lg up. */}
             <aside className="min-w-0 space-y-4 lg:order-2 lg:sticky lg:top-14 lg:self-start">
               <div className="rounded-md border border-line bg-panel">
@@ -621,7 +621,7 @@ const ProjectDetail: React.FC = () => {
 
               {project.devLog ? (
                 <section>
-                  {/* The mono label is the heading here — a native callout block,
+                  {/* The mono label is the heading here: a native callout block,
                       not another ruled section. */}
                   <div className="rounded-md border border-line bg-inset p-4">
                     <h2
@@ -750,7 +750,7 @@ const ProjectDetail: React.FC = () => {
             >
               <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-titlebar px-3 md:h-10">
                 <h2 id="video-title" className="truncate text-sm font-medium text-ink">
-                  {title} — walkthrough
+                  {title} walkthrough
                 </h2>
                 <button
                   type="button"

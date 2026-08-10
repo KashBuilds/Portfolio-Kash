@@ -5,13 +5,13 @@ import type { SecretEmoji } from '../types';
  * One of the three hidden markers in the emoji hunt.
  *
  * The mechanic is literally "find and click these three emoji", so these are
- * the only emoji permitted in the codebase — they are the interaction, not
+ * the only emoji permitted in the codebase, they are the interaction, not
  * decoration. One marker lives in each of Overview (🤖), About (☕) and
  * Contact (🚀); clicking all three opens the hidden panel.
  *
  * Rendered as a real button with an accessible name so it is reachable by
  * keyboard and announced, but visually it is just a small inline glyph that
- * only reveals itself on hover — findable, not advertised.
+ * only reveals itself on hover, findable, not advertised.
  */
 export interface SecretMarkerProps {
   emoji: SecretEmoji;

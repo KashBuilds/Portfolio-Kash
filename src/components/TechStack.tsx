@@ -14,7 +14,7 @@ import { techCategories, techHeading, techIntro, techStack } from '../data/site'
 import type { TechCategory } from '../types';
 
 /* ------------------------------------------------------------------ *
- * Static config — hoisted so nothing is rebuilt per render.
+ * Static config, hoisted so nothing is rebuilt per render.
  * ------------------------------------------------------------------ */
 
 /** Category is conveyed by a 6px square swatch + the legend, not by six colours. */
@@ -52,7 +52,7 @@ const PYRAMID_ROWS: number[][] = [
 const IDEAL_PILL_W = 160;
 const MIN_PILL_W = 116;
 
-/* Section header copy is derived from site.ts — no copy is authored here. */
+/* Section header copy is derived from site.ts, no copy is authored here. */
 const INTRO_SPLIT = techIntro.indexOf('. ');
 const TECH_TITLE = INTRO_SPLIT > 0 ? techIntro.slice(0, INTRO_SPLIT) : techHeading;
 const TECH_DESCRIPTION = INTRO_SPLIT > 0 ? techIntro.slice(INTRO_SPLIT + 2) : techIntro;
@@ -127,7 +127,7 @@ const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ *
- * Pill — memoised so a drag re-renders one chip, not fifteen.
+ * Pill, memoised so a drag re-renders one chip, not fifteen.
  * ------------------------------------------------------------------ */
 
 interface TechPillProps {
@@ -166,7 +166,7 @@ const TechPill = memo(function TechPill({
     <div
       ref={setRef}
       role="listitem"
-      title={`${name} — ${CATEGORY_LABEL[category]}`}
+      title={`${name} · ${CATEGORY_LABEL[category]}`}
       onPointerDown={handlePointerDown}
       style={{ width, height, transform: initialTransform, willChange: 'transform' }}
       className={`absolute left-0 top-0 flex select-none touch-none items-center gap-1.5 overflow-hidden rounded-md border bg-elevated px-2 transition-colors duration-120 ${
@@ -232,7 +232,7 @@ const TechStack = () => {
     pillRefs.current[index] = el;
   }, []);
 
-  /* Positions are written straight to the DOM — the 60fps loop never touches
+  /* Positions are written straight to the DOM, the 60fps loop never touches
      React state, so it cannot cascade a re-render into the rest of the page. */
   const applyPositions = useCallback((positions: Vec[]) => {
     for (let i = 0; i < positions.length; i += 1) {
@@ -415,7 +415,7 @@ const TechStack = () => {
             </button>
           </div>
 
-          {/* physics well — no touch-action here, so the page still scrolls
+          {/* physics well, no touch-action here, so the page still scrolls
               from the empty areas of the canvas on mobile. */}
           <div
             ref={containerRef}

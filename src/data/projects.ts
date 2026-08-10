@@ -8,7 +8,7 @@ import type { Project, ProjectId, ProjectStatus } from '../types';
  * Rules for anyone editing this file:
  *  - `heroImage` and `screenshots[].url` must point at a file that actually
  *    exists in /public. If there is no artwork, omit `heroImage` and leave
- *    `screenshots` empty — the UI renders a typographic panel instead.
+ *    `screenshots` empty: the UI renders a typographic panel instead.
  *  - `challenges`, `devLog`, `date`, `codeUrl` and `easterEgg` are omitted
  *    rather than filled with invented content.
  *  - The copy on the original six projects is the owner's own writing and is
@@ -19,13 +19,13 @@ export const projects: Record<ProjectId, Project> = {
     id: 'pomegranate-dashboard',
     title: 'Pomegranate Dashboard',
     shortTitle: 'Pomegranate',
-    date: 'April 2026 — present',
+    date: 'Since April 2026',
     oneLiner: 'A bespoke CRM and operations dashboard for a property management business',
-    // Internal client system — screenshots are deliberately withheld, not missing.
+    // Internal client system: screenshots are deliberately withheld, not missing.
     classified: true,
     description: [
       "Pomegranate manages a residential and commercial portfolio, and most of the work lived in spreadsheets, inboxes and people's heads. The dashboard replaces that with one place to see properties, tenancies, compliance and the jobs currently in flight.",
-      "I designed and built it around how the team actually works rather than how a generic CRM expects them to. Property records, contacts and documents sit together, and the recurring work — inspections, maintenance, compliance deadlines — is tracked in the same system instead of being chased over email.",
+      "I designed and built it around how the team actually works rather than how a generic CRM expects them to. Property records, contacts and documents sit together, and the recurring work (inspections, maintenance, compliance deadlines) is tracked in the same system instead of being chased over email.",
       "The second half of the project is automation. Repetitive admin and document generation are handled by AI-assisted tooling, so routine letters and reports are drafted from data already in the system rather than retyped by hand.",
       "It is used daily by the business and grows in whichever direction the team pushes it. Most features started as someone saying a job took too long."
     ],
@@ -136,10 +136,10 @@ export const projects: Record<ProjectId, Project> = {
         caption: 'Clarity\'s interface with real-time translation'
       }
     ],
-    reflection: "Clarity helped me realise that AI isn't just about automation — it's about accessibility, communication and making tech more human. As my final year project, it pushed me technically and creatively, and earning a First Class for it made the journey even more worthwhile.",
+    reflection: "Clarity helped me realise that AI isn't just about automation: it's about accessibility, communication and making tech more human. As my final year project, it pushed me technically and creatively, and earning a First Class for it made the journey even more worthwhile.",
     status: 'completed',
     codeUrl: 'https://github.com/KashBuilds/Clarity-Kash',
-    devLog: "Tried testing signs at night with no light — model thought every gesture was a fist. Set up a flashlight near my monitor for a week until I added contrast boosting filters. Sometimes innovation is solved by desperation.",
+    devLog: "Tried testing signs at night with no light and the model thought every gesture was a fist. Set up a flashlight near my monitor for a week until I added contrast boosting filters. Sometimes innovation is solved by desperation.",
     why: 'AI-powered sign language detection for accessibility',
     tags: ['YOLOv5', 'Computer Vision', 'AI', 'Accessibility'],
     easterEgg: 'Detects hand signs, 12+ languages, and... are you smiling right now?'
@@ -201,8 +201,8 @@ export const projects: Record<ProjectId, Project> = {
     heroImage: '/plan-hero.jpg',
     description: [
       'PLAN Landlords is a networking platform for landlords and property professionals: somewhere to join a group, ask a question and get an answer from someone who has already dealt with it.',
-      'It has secure user authentication, organisation-based groups so a company\'s members stay together, and personalised dashboards that surface the activity relevant to each member instead of one undifferentiated feed.',
-      'Most of the build was access control — deciding who can see which group, what an organisation owns versus what a member owns, and keeping that consistent as the platform grew.'
+      'It has secure user authentication, organisation-based groups so a company\'s members stay together and personalised dashboards that surface the activity relevant to each member instead of one undifferentiated feed.',
+      'Most of the build was access control: deciding who can see which group, what an organisation owns versus what a member owns and keeping that consistent as the platform grew.'
     ],
     techStack: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Tailwind CSS'],
     screenshots: [],
@@ -314,11 +314,11 @@ export const projects: Record<ProjectId, Project> = {
     id: 'ai-twitter-agent',
     title: 'AI Twitter Agent Experiment',
     shortTitle: 'AI Twitter Agent',
-    date: '2026 — present',
+    date: 'Since 2026',
     oneLiner: 'A live study of AI-run accounts and what actually gets a response',
     description: [
       'This is an experiment rather than a product: a set of AI bots powered by GPT-4, Claude and Grok, posting on Twitter/X to test growth strategies and behavioural dynamics in public.',
-      'Each account runs a different model and a different strategy, so the comparison is between approaches rather than between one account and nothing. The output is notes — what gets replies, what gets ignored, and how much of engagement is timing rather than content.',
+      'Each account runs a different model and a different strategy, so the comparison is between approaches rather than between one account and nothing. The output is notes: what gets replies, what gets ignored and how much of engagement is timing rather than content.',
       'It is deliberately observational. The goal is not a growth tool, it is understanding the system well enough to know when automation is worth doing and when it is just noise.'
     ],
     techStack: ['Python', 'OpenAI API', 'Claude API', 'Grok API', 'Twitter/X API'],
@@ -327,7 +327,7 @@ export const projects: Record<ProjectId, Project> = {
     status: 'ongoing',
     why: 'Running the experiment in public beats guessing how the algorithm works',
     tags: ['AI', 'GPT-4', 'Claude', 'Research'],
-    easterEgg: 'Three models, one feed, and a lot of notes about what people respond to.'
+    easterEgg: 'Three models, one feed and a lot of notes about what people respond to.'
   },
 
   'cyber': {
@@ -351,7 +351,7 @@ export const projects: Record<ProjectId, Project> = {
       },
       {
         problem: 'Client permission datasets were inconsistent and messy',
-        solution: 'Mapped permissions into role matrices, identified overlap, and reduced role count while preserving coverage using RBAC design principles'
+        solution: 'Mapped permissions into role matrices, identified overlap and reduced role count while preserving coverage using RBAC design principles'
       },
       {
         problem: 'Needed to hijack the program\'s control flow to launch cmd.exe',
@@ -384,7 +384,7 @@ export const projects: Record<ProjectId, Project> = {
 
 /**
  * Deliberate display order: strongest and most current work first.
- * Use this everywhere a list of projects is rendered — never `Object.values`.
+ * Use this everywhere a list of projects is rendered, never `Object.values`.
  */
 export const projectOrder: ProjectId[] = [
   'pomegranate-dashboard',

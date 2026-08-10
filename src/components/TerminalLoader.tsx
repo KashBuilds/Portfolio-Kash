@@ -7,7 +7,7 @@ interface TerminalLoaderProps {
 }
 
 /**
- * Application launch panel — the first paint of the site.
+ * Application launch panel, the first paint of the site.
  *
  * Deliberately cheap: a splash that blocks first paint is a cost, not a
  * feature, so the whole thing is over in ~2s and completion is driven by a
@@ -51,7 +51,7 @@ const TerminalLoader: React.FC<TerminalLoaderProps> = ({ onComplete }) => {
 
   /**
    * App.tsx passes an inline arrow, so `onComplete` is a new function every
-   * render. Holding it in a ref keeps the boot effect's dependency list empty —
+   * render. Holding it in a ref keeps the boot effect's dependency list empty -
    * otherwise the timers would be torn down and restarted on every re-render
    * and the loader could never finish.
    */

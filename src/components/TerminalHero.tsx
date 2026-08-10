@@ -4,7 +4,7 @@ import SecretMarker from './SecretMarker';
 import type { SecretEmoji } from '../types';
 
 /**
- * The "Overview" pane — the first thing you see when the app opens.
+ * The "Overview" pane, the first thing you see when the app opens.
  *
  * File name and default export are unchanged so App.tsx keeps compiling; the
  * component itself is no longer a terminal. It is an identity block plus the
@@ -15,7 +15,7 @@ export interface TerminalHeroProps {
   clickedEmojis?: string[];
 }
 
-/** Availability state shown in the inspector. Not prose — a UI status label. */
+/** Availability state shown in the inspector. Not prose, a UI status label. */
 const AVAILABILITY = 'Open to work';
 
 /** The one easter-egg marker that lives in this pane (🤖). */

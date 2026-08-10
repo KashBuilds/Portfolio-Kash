@@ -135,7 +135,7 @@ const HiddenPage: React.FC<HiddenPageProps> = ({ onClose }) => {
             <blockquote className="mt-2 text-base italic text-ink">
               {hiddenPage.quote}
             </blockquote>
-            <p className="mt-2 text-xs text-ink-muted">— {hiddenPage.attribution}</p>
+            <p className="mt-2 text-xs text-ink-muted">{hiddenPage.attribution}</p>
           </figure>
 
           <ul className="mt-5 grid gap-2 sm:grid-cols-3">

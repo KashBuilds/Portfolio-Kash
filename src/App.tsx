@@ -43,7 +43,7 @@ function HomePage({
         {showHiddenPage && <HiddenPage onClose={() => setShowHiddenPage(false)} />}
       </AnimatePresence>
 
-      {/* Hunt progress — a small native toast docked above the status bar */}
+      {/* Hunt progress, a small native toast docked above the status bar */}
       <AnimatePresence>
         {foundCount > 0 && foundCount < easterEgg.total && (
           <motion.div

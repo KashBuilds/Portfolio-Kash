@@ -5,7 +5,7 @@ import { LayoutGrid, List } from 'lucide-react';
 import ProjectCard, { type ProjectView } from './ProjectCard';
 import { projectList } from '../data/projects';
 
-/* Hoisted statics — the project index is static data, so the tag facets are
+/* Hoisted statics, the project index is static data, so the tag facets are
    derived once at module scope rather than on every render. */
 
 const TAG_COUNTS: Record<string, number> = projectList.reduce<Record<string, number>>(
@@ -22,7 +22,7 @@ const TAG_COUNTS: Record<string, number> = projectList.reduce<Record<string, num
  * Facets, most-used first then alphabetical.
  *
  * Only tags shared by more than one project qualify. Of the 31 tags in the
- * index, 25 belong to a single project — as filters those are noise, since
+ * index, 25 belong to a single project, as filters those are noise, since
  * picking one just isolates the row you were already looking at. Showing all of
  * them buried the list under four rows of chips.
  */
@@ -99,7 +99,7 @@ const ProjectsSection = () => {
           <p className="text-2xs font-medium uppercase tracking-wide text-ink-faint">Projects</p>
           <h2 className="mt-1.5 text-xl font-semibold text-ink md:text-2xl">Selected work</h2>
           <p className="mt-2 max-w-prose text-base text-ink-muted">
-            {projectList.length} things I have built — internal business systems, side projects and one
+            {projectList.length} things I have built: internal business systems, side projects and one
             security assessment. Open any of them for the full write-up.
           </p>
         </header>

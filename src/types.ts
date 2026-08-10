@@ -6,7 +6,7 @@
  * components; components never define content types of their own.
  *
  * All arrays exported from `src/data/*` are treated as immutable by
- * convention — read them, map them, never mutate them in place.
+ * convention, read them, map them, never mutate them in place.
  */
 
 /* ------------------------------------------------------------------ *
@@ -20,7 +20,7 @@ export interface NavSection {
   id: SectionId;
   /** Label shown in the sidebar / drawer. */
   label: string;
-  /** Always `#${id}` — safe to pass straight to `querySelector`. */
+  /** Always `#${id}`, safe to pass straight to `querySelector`. */
   href: `#${SectionId}`;
 }
 
@@ -86,14 +86,14 @@ export interface Project {
   title: string;
   /** Shorter label for sidebar rows and cards. Fall back to `title`. */
   shortTitle?: string;
-  /** Display date or period, e.g. "June 2025" or "April 2026 — present". Absent when unknown. */
+  /** Display date or period, e.g. "June 2025" or "April 2026, present". Absent when unknown. */
   date?: string;
   /** One sentence, shown under the title. */
   oneLiner: string;
-  /** Path under /public. ABSENT for projects with no artwork — render a typographic panel. */
+  /** Path under /public. ABSENT for projects with no artwork, render a typographic panel. */
   heroImage?: string;
   /**
-   * Set when the artwork is deliberately withheld rather than merely missing —
+   * Set when the artwork is deliberately withheld rather than merely missing -
    * internal client systems that cannot be shown publicly. Renders a redacted
    * panel instead of the neutral "no artwork" one, so the absence reads as a
    * decision rather than an oversight.
@@ -141,7 +141,7 @@ export interface SocialLink {
 export interface Profile {
   name: string;
   shortName: string;
-  /** Headline role line, e.g. "Software Developer — AI & PropTech". */
+  /** Headline role line, e.g. "Software Developer, AI & PropTech". */
   title: string;
   /** Current job title at the current employer. */
   role: string;
@@ -155,7 +155,7 @@ export interface Profile {
   siteUrl: string;
   github: string;
   linkedin: string;
-  /** 2–3 sentences, adapted from the CV opener. */
+  /** 2-3 sentences, adapted from the CV opener. */
   summary: string;
 }
 
@@ -295,7 +295,7 @@ export interface EasterEggConfig {
   /** Ordered, length 3. `total` is derived from this. */
   emojis: SecretEmoji[];
   total: number;
-  /** e.g. "Secret hunt" — the progress indicator prefix. */
+  /** e.g. "Secret hunt", the progress indicator prefix. */
   progressLabel: string;
 }
 

@@ -26,11 +26,11 @@ import type {
  * ------------------------------------------------------------------ */
 
 export const siteMeta: SiteMeta = {
-  windowTitle: 'Kashif Hussain — Portfolio',
+  windowTitle: 'Kashif Hussain · Portfolio',
   brand: 'Kash',
   domain: 'kashbuilds.com',
   description:
-    'Portfolio of Kashif Hussain — software developer working on AI tooling, internal systems and PropTech.'
+    'Portfolio of Kashif Hussain, software developer working on AI tooling, internal systems and PropTech.'
 };
 
 /** Sidebar / drawer navigation. Ids match the `#` anchors in the DOM. */
@@ -49,7 +49,7 @@ export const navSections: NavSection[] = [
 export const profile: Profile = {
   name: 'Kashif Hussain',
   shortName: 'Kash',
-  title: 'Software Developer — AI & PropTech',
+  title: 'Software Developer · AI & PropTech',
   role: 'Trainee Property Manager & AI Lead',
   company: 'Pomegranate Property Management',
   location: 'Manchester, United Kingdom',
@@ -60,7 +60,7 @@ export const profile: Profile = {
   github: 'https://github.com/KashBuilds',
   linkedin: 'https://www.linkedin.com/in/kashif-hussain-11b17a263/',
   summary:
-    'First-Class Cyber Security and Web Programming graduate, building AI-powered applications, full-stack web apps and PropTech tools. I work on internal business systems, workflow automation and web platforms that solve real operational problems — currently as Trainee Property Manager and AI Lead at Pomegranate Property Management.'
+    'First-Class Cyber Security and Web Programming graduate, building AI-powered applications, full-stack web apps and PropTech tools. I work on internal business systems, workflow automation and web platforms that solve real operational problems, currently as Trainee Property Manager and AI Lead at Pomegranate Property Management.'
 };
 
 export const socials: SocialLink[] = [
@@ -75,7 +75,7 @@ export const socials: SocialLink[] = [
 export const hero: HeroContent = {
   eyebrow: 'Overview',
   name: 'Kashif Hussain',
-  title: 'Software Developer — AI & PropTech',
+  title: 'Software Developer · AI & PropTech',
   tagline: 'I build internal systems, AI tooling and web apps that people use at work every day.',
   intro: [
     'First-Class Cyber Security and Web Programming graduate. At Pomegranate Property Management I am Trainee Property Manager and AI Lead, which in practice means I build the CRM, the dashboards and the automation the business runs on.',
@@ -85,7 +85,7 @@ export const hero: HeroContent = {
     { label: 'Role', value: 'Trainee Property Manager & AI Lead' },
     { label: 'Company', value: 'Pomegranate Property Management' },
     { label: 'Location', value: 'Manchester, United Kingdom' },
-    { label: 'Degree', value: 'BSc Cyber Security with Web Programming — First Class' },
+    { label: 'Degree', value: 'BSc Cyber Security with Web Programming, First Class' },
     { label: 'Focus', value: 'AI tooling, internal systems, PropTech' }
   ],
   primaryCta: { label: 'View projects', href: '#projects' },
@@ -110,7 +110,7 @@ export const aboutHeading = 'How I work';
 
 /**
  * About copy as rich text. Paragraph 2 contains the inline `clarity` link that
- * deep-links to /project/clarity with `state: { fromAbout: true }` — that
+ * deep-links to /project/clarity with `state: { fromAbout: true }`, that
  * behaviour must survive any restyle, so render the segments, do not flatten
  * these back into plain strings.
  */
@@ -124,7 +124,7 @@ export const aboutParagraphs: RichParagraph[] = [
   [
     {
       kind: 'text',
-      text: 'I ship early, work in the open and improve things by iterating. That spans model training, interface prototyping and backend logic — always with an eye on performance, '
+      text: 'I ship early, work in the open and improve things by iterating. That spans model training, interface prototyping and backend logic, always with an eye on performance, '
     },
     { kind: 'projectLink', text: 'clarity', projectId: 'clarity' },
     { kind: 'text', text: ' and craft.' }
@@ -187,7 +187,7 @@ export const experience: ExperienceEntry[] = [
   },
   {
     id: 'independent',
-    title: 'Independent Builder — AI & Web3 Projects',
+    title: 'Independent Builder, AI & Web3 Projects',
     org: 'Self-employed',
     start: 'July 2024',
     end: 'Present',
@@ -196,7 +196,7 @@ export const experience: ExperienceEntry[] = [
       'Built Intent, a tool for tracking trading psychology and execution reasoning.',
       'Developed Rayna, an AI assistant guiding users through on-chain tools.',
       'Created GramChain, a blockchain-style social app with a mock explorer.',
-      'Running an AI Twitter Agent Experiment — a live study using GPT-4, Claude and Grok-powered bots to test growth strategies and behavioural dynamics on social media.',
+      'Running an AI Twitter Agent Experiment, a live study using GPT-4, Claude and Grok-powered bots to test growth strategies and behavioural dynamics on social media.',
       'Stack includes Supabase, Flask, Solana, OpenAI APIs, Tailwind and Framer.'
     ]
   },
@@ -208,7 +208,7 @@ export const experience: ExperienceEntry[] = [
     end: 'October 2025',
     bullets: [
       'Oversaw key store responsibilities including checkout operations, restocking essential lines and standards of presentation across the shop floor.',
-      'Managed high-footfall periods — answering customer queries, processing transactions accurately and minimising queue times through proactive floor support.',
+      'Managed high-footfall periods by answering customer queries, processing transactions accurately and minimising queue times through proactive floor support.',
       'Held the role alongside university and technical projects, which is where the time management and reliability came from.'
     ]
   }
@@ -237,7 +237,7 @@ export const education: EducationEntry[] = [
 
 /**
  * IMPORTANT: exactly 15 items. The matter-js pyramid layout in TechStack.tsx
- * hard-codes row indices 0–14 (5 / 4 / 3 / 2 / 1). Changing the length without
+ * hard-codes row indices 0-14 (5 / 4 / 3 / 2 / 1). Changing the length without
  * changing that layout will break the physics initialisation.
  */
 export const techStack: TechItem[] = [
@@ -269,7 +269,7 @@ export const techCategories: TechCategoryMeta[] = [
 ];
 
 export const techHeading = 'Stack';
-export const techIntro = 'What I reach for. Drag the pills — they collide.';
+export const techIntro = 'What I reach for. Drag the pills and they collide.';
 
 /* ------------------------------------------------------------------ *
  * Contact
@@ -278,7 +278,7 @@ export const techIntro = 'What I reach for. Drag the pills — they collide.';
 export const contactHeading = 'Contact';
 
 export const contactIntro =
-  'If you are hiring, building something, or want to talk about property software or AI tooling, send a message. It reaches my inbox directly.';
+  'If you are hiring, building something or want to talk about property software or AI tooling, send a message. It reaches my inbox directly.';
 
 export const contactChannels: ContactChannel[] = [
   { kind: 'email', label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
@@ -308,7 +308,7 @@ export const contactStatusLabels: Record<ContactStatus, string> = {
   idle: 'Send message',
   sending: 'Sending…',
   success: 'Message sent',
-  error: 'Send failed — try email'
+  error: 'Send failed, try email'
 };
 
 /* ------------------------------------------------------------------ *

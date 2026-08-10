@@ -14,7 +14,7 @@ interface ProjectCardProps {
   view: ProjectView;
 }
 
-/* Hoisted statics — never rebuilt per render. */
+/* Hoisted statics, never rebuilt per render. */
 
 const STATUS_DOT: Record<ProjectStatus, string> = {
   live: 'bg-ok',
@@ -60,7 +60,7 @@ function ProjectCard({ project, view }: ProjectCardProps) {
   }, []);
 
   const { easterEgg, codeUrl, liveUrl } = project;
-  // `/cyber-report.pdf` is a document, not a repository — label and icon follow.
+  // `/cyber-report.pdf` is a document, not a repository, label and icon follow.
   const codeIsRepo = codeUrl !== undefined && codeUrl.includes('github.com');
   const codeLabel = codeIsRepo ? 'Source' : 'Report';
   const CodeIcon = codeIsRepo ? Github : FileText;
