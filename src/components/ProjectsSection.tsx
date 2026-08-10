@@ -1,112 +1,186 @@
-import React, { useEffect } from 'react';
-import { motion } from 'framer-motion';
-import ProjectCard from './ProjectCard';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { useLocation } from 'react-router-dom';
+import { LayoutGrid, List } from 'lucide-react';
+import ProjectCard, { type ProjectView } from './ProjectCard';
+import { projectList } from '../data/projects';
 
-const ProjectsSection: React.FC = () => {
-  const projects = [
-    {
-      id: 'gramchain',
-      title: 'GramChain',
-      why: 'Instagram meets blockchain - because social should be onchain',
-      tags: ['Solana', 'React', 'Web3', 'Social'],
-      codeUrl: 'https://github.com/KashBuilds/Gramchain-Kash',
-      easterEgg: 'Posts don\'t just disappear - they live forever onchain.',
-      gradient: 'from-pink-500/20 to-purple-600/20'
-    },
-    {
-      id: 'coinvert',
-      title: 'Coinvert',
-      why: 'Live currency to Solana conversion with Coinvert extension.',
-      tags: ['Solana', 'Conversion', 'API', 'Chrome Extension'],
-      codeUrl: 'https://github.com/KashBuilds/CoinvertApp',
-      easterEgg: 'Yes, you can finally ask "how much SOL is this kebab?" in real-time.',
-      gradient: 'from-green-500/20 to-blue-600/20'
-    },
-    {
-      id: 'clarity',
-      title: 'Clarity',
-      why: 'AI-powered sign language detection for accessibility',
-      tags: ['YOLOv5', 'Computer Vision', 'AI', 'Accessibility'],
-      codeUrl: 'https://github.com/KashBuilds/Clarity-Kash',
-      easterEgg: 'Detects hand signs, 12+ languages, and... are you smiling right now?',
-      gradient: 'from-blue-500/20 to-cyan-600/20'
-    },
-    {
-      id: 'tradingintent',
-      title: 'TradingIntent',
-      why: 'Psychology meets trading - journal your way to better trades',
-      tags: ['Solana', 'Trading', 'Psychology', 'Supabase'],
-      codeUrl: 'https://github.com/KashBuilds/Intent-Kash',
-      easterEgg: 'Logs your emotions pre-trade. Fear? Greed? Regret? We know.',
-      gradient: 'from-amber-500/20 to-orange-600/20'
-    },
-    {
-      id: 'bonkchain',
-      title: 'BonkChain',
-      why: 'Exclusive screener for Bonk ecosystem - because memes matter',
-      tags: ['Cryptocurrency', 'Bonk', 'API', 'Tracker'],
-      codeUrl: 'https://github.com/KashBuilds/BonkChain-Kash',
-      easterEgg: 'Find a token with "bonk" in its name that actually rugs... if you dare',
-      gradient: 'from-pink-500/20 to-yellow-400/20'
-    },
-    {
-      id: 'cyber',
-      title: 'Cyber Security Assessment',
-      why: 'A practical security project combining binary exploitation and access control design',
-      tags: ['Cybersecurity', 'Ghidra', 'GDB', 'RBAC'],
-      codeUrl: '/cyber-report.pdf',
-      easterEgg: 'Hint: A single missing byte in your payload can ruin everything.',
-      gradient: 'from-slate-800/20 to-purple-600/20'
-    }
-  ];
+/* Hoisted statics — the project index is static data, so the tag facets are
+   derived once at module scope rather than on every render. */
+
+const TAG_COUNTS: Record<string, number> = projectList.reduce<Record<string, number>>(
+  (counts, project) => {
+    project.tags.forEach((tag) => {
+      counts[tag] = (counts[tag] ?? 0) + 1;
+    });
+    return counts;
+  },
+  {}
+);
+
+/**
+ * Facets, most-used first then alphabetical.
+ *
+ * Only tags shared by more than one project qualify. Of the 31 tags in the
+ * index, 25 belong to a single project — as filters those are noise, since
+ * picking one just isolates the row you were already looking at. Showing all of
+ * them buried the list under four rows of chips.
+ */
+const TAGS: string[] = Object.keys(TAG_COUNTS)
+  .filter((tag) => TAG_COUNTS[tag] > 1)
+  .sort((a, b) => TAG_COUNTS[b] - TAG_COUNTS[a] || a.localeCompare(b));
+
+const CHIP_BASE =
+  'inline-flex h-8 shrink-0 items-center rounded border px-2 text-2xs font-medium uppercase tracking-wide transition-colors duration-120 md:h-7';
+const CHIP_ON = 'border-accent/35 bg-accent/12 text-link';
+const CHIP_OFF =
+  'border-line bg-panel text-ink-muted hover:border-line-strong hover:bg-hover hover:text-ink';
+
+const VIEW_BASE =
+  'inline-flex h-11 w-11 items-center justify-center rounded-md border transition-colors duration-120 md:h-7 md:w-7';
+const VIEW_ON = 'border-accent/35 bg-accent/12 text-link';
+const VIEW_OFF = 'border-line bg-panel text-ink-muted hover:border-line-strong hover:bg-hover hover:text-ink';
+
+const ProjectsSection = () => {
+  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [view, setView] = useState<ProjectView>('list');
 
   const location = useLocation();
+
+  /**
+   * Cross-route scroll restore for anchors that land inside this section.
+   * App.tsx runs the same handling for the page as a whole; this copy is kept
+   * because it is the one that is guaranteed to run once the project list has
+   * actually rendered. The timer is cleaned up so a fast navigate-away cannot
+   * scroll a section that is no longer mounted.
+   */
   useEffect(() => {
-    // Only scroll if coming from navigation with a target section
-    if (location.state && (location.state as any).scrollTo) {
-      const target = document.querySelector((location.state as any).scrollTo);
-      if (target) {
-        setTimeout(() => {
-          target.scrollIntoView({ behavior: 'smooth' });
-          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-        }, 100); // slight delay to ensure DOM is ready
-      }
-    }
+    const state = location.state as { scrollTo?: string } | null;
+    if (!state?.scrollTo) return;
+
+    const target = document.querySelector(state.scrollTo);
+    if (!target) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname + window.location.search
+      );
+    }, 100); // slight delay to ensure DOM is ready
+
+    return () => window.clearTimeout(timer);
   }, [location.state]);
 
+  const visible = useMemo(
+    () => (activeTag === null ? projectList : projectList.filter((p) => p.tags.includes(activeTag))),
+    [activeTag]
+  );
+
+  // One stable handler for every chip instead of a closure per chip.
+  const handleTagClick = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const { tag } = event.currentTarget.dataset;
+    setActiveTag(tag ?? null);
+  }, []);
+
+  const handleClearTag = useCallback(() => setActiveTag(null), []);
+  const showList = useCallback(() => setView('list'), []);
+  const showGrid = useCallback(() => setView('grid'), []);
+
   return (
-    <section id="projects" className="py-20 bg-gray-900 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-transparent"></div>
-      
-      <div className="container mx-auto px-6 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6 pb-2 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent leading-relaxed">
-            Digital Experiments
-            <span className="invisible">&nbsp;</span>
-          </h2>
-          <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-            Each project is a playground for bold ideas. Some succeeded, some taught me lessons. All moved the needle forward.
+    <section id="projects" className="border-b border-line px-6 py-10 md:px-10 md:py-14">
+      <div className="mx-auto w-full max-w-5xl">
+        <header className="mb-6 md:mb-8">
+          <p className="text-2xs font-medium uppercase tracking-wide text-ink-faint">Projects</p>
+          <h2 className="mt-1.5 text-xl font-semibold text-ink md:text-2xl">Selected work</h2>
+          <p className="mt-2 max-w-prose text-base text-ink-muted">
+            {projectList.length} things I have built — internal business systems, side projects and one
+            security assessment. Open any of them for the full write-up.
           </p>
-        </motion.div>
+        </header>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <ProjectCard key={index} project={project} index={index} />
-          ))}
-        </div>
+        <div className="space-y-3">
+          {/* Toolbar */}
+          <div className="overflow-hidden rounded-md border border-line bg-elevated">
+            <div className="flex min-h-11 items-center justify-between gap-3 px-2 md:min-h-9">
+              <p
+                className="min-w-0 truncate text-2xs font-medium uppercase tracking-wide text-ink-faint"
+                aria-live="polite"
+              >
+                {activeTag === null
+                  ? `${projectList.length} projects`
+                  : `${visible.length} of ${projectList.length} projects · ${activeTag}`}
+              </p>
 
-        {/* Floating decorative elements */}
-        <div className="absolute top-20 left-10 text-6xl opacity-10 animate-bounce">
-          ⚡
-        </div>
-        <div className="absolute bottom-[-8px] right-[-72px] text-6xl opacity-10 animate-pulse">
-          🚀
+              <div className="flex shrink-0 items-center gap-1" role="group" aria-label="View mode">
+                <button
+                  type="button"
+                  onClick={showList}
+                  aria-pressed={view === 'list'}
+                  aria-label="List view"
+                  className={`${VIEW_BASE} ${view === 'list' ? VIEW_ON : VIEW_OFF}`}
+                >
+                  <List className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={showGrid}
+                  aria-pressed={view === 'grid'}
+                  aria-label="Grid view"
+                  className={`${VIEW_BASE} ${view === 'grid' ? VIEW_ON : VIEW_OFF}`}
+                >
+                  <LayoutGrid className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filter projects by tag"
+              className="flex flex-wrap gap-1.5 border-t border-line p-2"
+            >
+              <button
+                type="button"
+                onClick={handleClearTag}
+                aria-pressed={activeTag === null}
+                className={`${CHIP_BASE} ${activeTag === null ? CHIP_ON : CHIP_OFF}`}
+              >
+                All
+              </button>
+              {TAGS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  data-tag={tag}
+                  onClick={handleTagClick}
+                  aria-pressed={activeTag === tag}
+                  className={`${CHIP_BASE} ${activeTag === tag ? CHIP_ON : CHIP_OFF}`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Index */}
+          {view === 'list' ? (
+            <div className="overflow-hidden rounded-md border border-line bg-panel">
+              {visible.map((project) => (
+                <ProjectCard key={project.id} project={project} view="list" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {visible.map((project) => (
+                <ProjectCard key={project.id} project={project} view="grid" />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

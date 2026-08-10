@@ -1,119 +1,172 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Sparkles, ArrowLeft, Gift } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, X } from 'lucide-react';
+
+import { hiddenPage } from '../data/site';
 
 interface HiddenPageProps {
   onClose: () => void;
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * The easter-egg reward, opened once all three hidden markers have been
+ * clicked. A native modal sheet over a dimmed backdrop.
+ *
+ * Dialog contract: role="dialog" + aria-modal, labelled by its header bar,
+ * Escape closes, backdrop click closes, focus moves to the close button on
+ * mount, Tab is trapped inside the sheet, and focus returns to whatever opened
+ * it on unmount.
+ *
+ * The three emoji below are the only emoji in the codebase; they are the
+ * mechanic itself, not decoration, which is why they survive here.
+ */
 const HiddenPage: React.FC<HiddenPageProps> = ({ onClose }) => {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  // Parent passes an inline arrow; the ref keeps the listener effect stable so
+  // the keydown handler is bound once rather than on every render.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Move focus in on mount, hand it back to the trigger on unmount.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    return () => previouslyFocused?.focus?.();
+  }, []);
+
+  // Escape to close, Tab cycled within the sheet.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const sheet = sheetRef.current;
+      if (!sheet) return;
+
+      const focusable = Array.from(sheet.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const inside = sheet.contains(active);
+
+      if (event.shiftKey && (!inside || active === first)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (!inside || active === last)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const offset = reduceMotion ? 0 : 6;
+
   return (
     <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="hidden-panel-title"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black z-50 flex items-center justify-center"
+      transition={{ duration: 0.18, ease: 'easeOut' }}
+      // Backdrop click closes. currentTarget guard means a click that merely
+      // started inside the sheet never closes it.
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/50 via-blue-900/50 to-cyan-900/50">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg fill=%22none%22 fill-rule=%22evenodd%22%3E%3Cg fill=%22%23FFD700%22 fill-opacity=%220.1%22%3E%3Cstar cx=%2230%22 cy=%2230%22 r=%222%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] animate-pulse"></div>
-      </div>
-
-      <div className="relative z-10 text-center max-w-2xl mx-auto px-6">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-          className="mb-8"
-        >
-          <div className="w-32 h-32 mx-auto bg-gradient-to-br from-yellow-400 via-pink-500 to-purple-600 rounded-full flex items-center justify-center text-6xl mb-6 shadow-2xl shadow-purple-500/50">
-            🎉
-          </div>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="text-4xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-500 bg-clip-text text-transparent"
-        >
-          You Found It!
-        </motion.h1>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="space-y-6 text-gray-300 text-lg mb-8"
-        >
-          <p>
-            Congratulations, fellow explorer! You discovered the secret page by clicking the three emoji triggers. 
-            This proves you have the curiosity and attention to detail that makes great developers.
-          </p>
-          
-          <div className="bg-gray-800/50 backdrop-blur-lg rounded-lg p-6 border border-yellow-400/30">
-            <div className="flex items-center gap-2 mb-4">
-              <Gift className="text-yellow-400" size={24} />
-              <h3 className="text-xl font-bold text-yellow-400">Secret Developer Wisdom</h3>
-            </div>
-            <blockquote className="text-cyan-300 italic text-lg">
-              "The best features are often discovered by accident, 
-              but the best easter eggs are hidden intentionally."
-            </blockquote>
-            <p className="text-gray-400 mt-2">- Kash's Law of Hidden Features</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-4 mt-8">
-            <div className="p-4 bg-purple-500/10 rounded-lg border border-purple-500/30">
-              <div className="text-2xl mb-2">🤖</div>
-              <div className="text-sm text-purple-300">AI Curious</div>
-            </div>
-            <div className="p-4 bg-amber-500/10 rounded-lg border border-amber-500/30">
-              <div className="text-2xl mb-2">☕</div>
-              <div className="text-sm text-amber-300">Caffeine Powered</div>
-            </div>
-            <div className="p-4 bg-cyan-500/10 rounded-lg border border-cyan-500/30">
-              <div className="text-2xl mb-2">🚀</div>
-              <div className="text-sm text-cyan-300">Always Shipping</div>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.button
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          onClick={onClose}
-          className="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-lg font-semibold hover:from-purple-600 hover:to-pink-700 transition-all transform hover:scale-105 shadow-lg shadow-purple-500/25 flex items-center gap-2 mx-auto"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <ArrowLeft size={20} />
-          Back to Portfolio
-        </motion.button>
-
-        {/* Floating sparkles */}
-        {[...Array(20)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute text-yellow-400"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              scale: [0, 1, 0],
-              rotate: [0, 180, 360],
-            }}
-            transition={{
-              duration: 2 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-            }}
+      <motion.div
+        ref={sheetRef}
+        className="flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-line bg-panel shadow-modal"
+        initial={{ opacity: 0, y: offset }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: reduceMotion ? 0 : 4 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+      >
+        <header className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-line bg-titlebar px-3 md:h-10">
+          <h2 id="hidden-panel-title" className="truncate text-sm font-medium text-ink">
+            Hidden panel
+          </h2>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close hidden panel"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink-muted transition-colors duration-120 hover:bg-hover hover:text-ink md:min-h-0 md:min-w-0 md:h-7 md:w-7"
           >
-            <Sparkles size={16} />
-          </motion.div>
-        ))}
-      </div>
+            <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+          <h3 className="text-lg font-semibold text-ink">{hiddenPage.heading}</h3>
+
+          <div className="mt-2 space-y-3">
+            {hiddenPage.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="max-w-prose text-base text-ink-muted">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+
+          <figure className="mt-5 rounded-md border border-line bg-inset p-4">
+            <figcaption className="text-2xs font-medium uppercase tracking-wide text-ink-faint">
+              {hiddenPage.quoteHeading}
+            </figcaption>
+            <blockquote className="mt-2 text-base italic text-ink">
+              {hiddenPage.quote}
+            </blockquote>
+            <p className="mt-2 text-xs text-ink-muted">— {hiddenPage.attribution}</p>
+          </figure>
+
+          <ul className="mt-5 grid gap-2 sm:grid-cols-3">
+            {hiddenPage.badges.map((badge) => (
+              <li
+                key={badge.label}
+                className="flex items-center gap-2.5 rounded-md border border-line bg-elevated p-2.5 sm:flex-col sm:gap-2 sm:py-3 sm:text-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-line bg-inset text-base"
+                >
+                  {badge.emoji}
+                </span>
+                <span className="text-sm text-ink">{badge.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-elevated px-3 py-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md bg-accent-solid px-3 text-sm font-medium text-white transition-colors duration-120 hover:bg-accent-solid-hover md:h-8"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            {hiddenPage.closeLabel}
+          </button>
+        </footer>
+      </motion.div>
     </motion.div>
   );
 };

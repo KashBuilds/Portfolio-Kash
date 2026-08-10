@@ -2,17 +2,56 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='15' fill='%2306b6d4'%3E%3C/rect%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-size='60' font-family='JetBrains Mono,monospace' fill='%23fff'%3EK%3C/text%3E%3C/svg%3E" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kash's Portfolio</title>
-    <meta name="description" content="From Code to Coin - Building Bold Ideas Onchain and Off. Web3 Developer, AI Builder, Creative Technologist." />
-    <meta name="keywords" content="Web3, Solana, AI, Developer, Creative Technologist, Blockchain" />
-    <meta property="og:title" content="Kash - Web3 Developer Portfolio" />
-    <meta property="og:description" content="Building bold ideas onchain and off. Explore my Web3 projects and creative experiments." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#E4E4E8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1A1A1D" media="(prefers-color-scheme: dark)" />
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231D1D1F'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='central' text-anchor='middle' font-size='58' font-family='ui-monospace,SFMono-Regular,Menlo,monospace' fill='%23FFFFFF'%3EK%3C/text%3E%3C/svg%3E"
+    />
+
+    <title>Kashif Hussain — Portfolio</title>
+    <meta
+      name="description"
+      content="Portfolio of Kashif Hussain. Projects, the stack behind them, and how to get in touch."
+    />
+    <meta property="og:title" content="Kashif Hussain — Portfolio" />
+    <meta
+      property="og:description"
+      content="Projects, the stack behind them, and how to get in touch."
+    />
     <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!--
+      Theme bootstrap. Runs before first paint so the app never flashes the
+      wrong theme. Contract shared with App.tsx:
+        storage key   'kash-theme'  ->  'light' | 'dark'
+        applied as    <html data-theme="light|dark">
+      No stored value means follow the OS via prefers-color-scheme.
+    -->
+    <style>
+      html { background: #efeff2; }
+      html[data-theme='dark'] { background: #0e0e10; }
+    </style>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('kash-theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

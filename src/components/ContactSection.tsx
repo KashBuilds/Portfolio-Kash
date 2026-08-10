@@ -1,191 +1,411 @@
-import React, { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, Github, Linkedin, Loader, Check, AlertTriangle } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  AlertTriangle,
+  Check,
+  Github,
+  Globe,
+  Linkedin,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Send
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 
-const ContactSection: React.FC = () => {
+import {
+  contactChannels,
+  contactFields,
+  contactHeading,
+  contactIntro,
+  contactStatusLabels,
+  easterEgg,
+  profile,
+  siteMeta,
+  socials
+} from '../data/site';
+import SecretMarker from './SecretMarker';
+import type { ContactChannel, ContactStatus, SecretEmoji, SocialLink } from '../types';
+
+/* ------------------------------------------------------------------ *
+ * Environment
+ *
+ * `import.meta.env` is not typed in this project (there is no
+ * vite-env.d.ts and tsconfig does not reference "vite/client"), so it is
+ * narrowed locally rather than reached for with `any`. The member
+ * expressions survive the TS transform unchanged, so Vite still performs
+ * its normal build-time substitution.
+ *
+ * Only the *presence* of each variable is ever inspected — the values are
+ * never logged, rendered or put in the DOM.
+ * ------------------------------------------------------------------ */
+
+interface EmailJsEnv {
+  readonly VITE_EMAILJS_SERVICE_ID?: string;
+  readonly VITE_EMAILJS_TEMPLATE_ID?: string;
+  readonly VITE_EMAILJS_PUBLIC_KEY?: string;
+}
+
+const env: EmailJsEnv | undefined = (
+  import.meta as unknown as { readonly env?: EmailJsEnv }
+).env;
+
+const EMAILJS_SERVICE_ID = env?.VITE_EMAILJS_SERVICE_ID ?? '';
+const EMAILJS_TEMPLATE_ID = env?.VITE_EMAILJS_TEMPLATE_ID ?? '';
+const EMAILJS_PUBLIC_KEY = env?.VITE_EMAILJS_PUBLIC_KEY ?? '';
+
+/** A misconfigured form must fail visibly, not post into the void. */
+const IS_CONFIGURED =
+  EMAILJS_SERVICE_ID.length > 0 &&
+  EMAILJS_TEMPLATE_ID.length > 0 &&
+  EMAILJS_PUBLIC_KEY.length > 0;
+
+const STATUS_RESET_MS = 5000;
+
+/* ------------------------------------------------------------------ *
+ * Static lookups — hoisted so they are not rebuilt on every render.
+ * ------------------------------------------------------------------ */
+
+const CHANNEL_ICONS: Record<ContactChannel['kind'], LucideIcon> = {
+  email: Mail,
+  phone: Phone,
+  location: MapPin
+};
+
+const SOCIAL_ICONS: Record<SocialLink['platform'], LucideIcon> = {
+  github: Github,
+  linkedin: Linkedin
+};
+
+const STATUS_ICONS: Record<ContactStatus, LucideIcon> = {
+  idle: Send,
+  sending: Loader2,
+  success: Check,
+  error: AlertTriangle
+};
+
+const SUBMIT_STATE_CLASSES: Record<ContactStatus, string> = {
+  idle: 'bg-accent-solid text-white hover:bg-accent-solid-hover',
+  sending: 'bg-accent-solid text-white opacity-70',
+  // `text-white` clears 4.5:1 on the light tokens, `text-black` on the
+  // brighter dark-theme tokens. Flat token fills only.
+  success: 'bg-ok text-white dark:text-black',
+  error: 'bg-danger text-white dark:text-black'
+};
+
+const AUTOCOMPLETE: Record<string, string> = {
+  name: 'name',
+  email: 'email',
+  message: 'off'
+};
+
+const FIELD_BASE =
+  'w-full rounded-sm border border-field bg-inset px-3 text-sm text-ink placeholder:text-ink-faint transition-colors duration-120 hover:border-line-strong focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent disabled:cursor-not-allowed disabled:opacity-50';
+
+const INLINE_LINK =
+  'text-link underline decoration-line-strong underline-offset-2 transition-colors duration-120 hover:text-link-hover hover:decoration-current';
+
+/** The one easter-egg marker that lives in this section (🚀). */
+const SECRET_MARKER = easterEgg.emojis[2];
+
+export interface ContactSectionProps {
+  onEmojiClick?: (emoji: SecretEmoji) => void;
+  clickedEmojis?: string[];
+}
+
+const ContactSection: React.FC<ContactSectionProps> = ({ onEmojiClick, clickedEmojis }) => {
+  const markerFound = clickedEmojis?.includes(SECRET_MARKER) ?? false;
   const form = useRef<HTMLFormElement>(null);
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const resetTimer = useRef<number | null>(null);
+  const isMounted = useRef(true);
+  const [status, setStatus] = useState<ContactStatus>('idle');
+  const reduceMotion = useReducedMotion();
 
-  const sendEmail = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.current) return;
-
-    setStatus('sending');
-
-    emailjs.sendForm(
-      import.meta.env.VITE_EMAILJS_SERVICE_ID,
-      import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-      form.current,
-      import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-    )
-    .then(
-      () => {
-        setStatus('success');
-        if (form.current) form.current.reset();
-        setTimeout(() => setStatus('idle'), 5000); // Reset after 5 seconds
-      },
-      (error) => {
-        setStatus('error');
-        console.error('FAILED...', error.text);
-        setTimeout(() => setStatus('idle'), 5000); // Reset after 5 seconds
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+      if (resetTimer.current !== null) {
+        window.clearTimeout(resetTimer.current);
+        resetTimer.current = null;
       }
-    );
-  };
+    };
+  }, []);
 
-  const buttonContent = {
-    idle: <><Send size={20} /> Send Message</>,
-    sending: <><Loader size={20} className="animate-spin" /> Sending...</>,
-    success: <><Check size={20} /> Message Sent!</>,
-    error: <><AlertTriangle size={20} /> Submission Failed</>,
-  };
+  /** Both terminal states must return the form to `idle` after 5s. */
+  const scheduleReset = useCallback(() => {
+    if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
+    resetTimer.current = window.setTimeout(() => {
+      resetTimer.current = null;
+      if (isMounted.current) setStatus('idle');
+    }, STATUS_RESET_MS);
+  }, []);
+
+  const sendEmail = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!form.current) return;
+
+      if (!IS_CONFIGURED) {
+        setStatus('error');
+        scheduleReset();
+        return;
+      }
+
+      setStatus('sending');
+
+      emailjs
+        .sendForm(
+          EMAILJS_SERVICE_ID,
+          EMAILJS_TEMPLATE_ID,
+          form.current,
+          EMAILJS_PUBLIC_KEY
+        )
+        .then(
+          () => {
+            if (form.current) form.current.reset();
+            if (!isMounted.current) return;
+            setStatus('success');
+            scheduleReset();
+          },
+          (error: unknown) => {
+            // Log the transport status only. `error.text` can echo request
+            // content back, so it is deliberately not written to the console.
+            const code =
+              typeof error === 'object' && error !== null && 'status' in error
+                ? (error as { status?: number }).status
+                : undefined;
+            console.error('[contact] EmailJS send failed', code ?? 'unknown');
+            if (!isMounted.current) return;
+            setStatus('error');
+            scheduleReset();
+          }
+        );
+    },
+    [scheduleReset]
+  );
+
+  const StatusIcon = STATUS_ICONS[status];
+  const isBusy = status === 'sending';
+
+  const statusMessage =
+    status === 'success'
+      ? `${contactStatusLabels.success}. I will reply to the address you gave.`
+      : status === 'error'
+        ? IS_CONFIGURED
+          ? `Message could not be sent. Email ${profile.email} instead.`
+          : `The message form is not configured right now. Email ${profile.email} instead.`
+        : '';
+
+  const rowClass =
+    'flex items-start gap-4 border-b border-line py-3 last:border-b-0 md:py-2';
+  const keyClass =
+    'flex w-20 shrink-0 items-center gap-1.5 font-mono text-2xs uppercase tracking-wide text-ink-faint sm:w-24';
+  const valueClass = 'min-w-0 flex-1 break-words text-sm text-ink';
 
   return (
-    <section id="contact" className="py-20 bg-gray-900">
-      <div className="max-w-6xl mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
+    <section id="contact" className="border-b border-line px-6 py-10 md:px-10 md:py-14">
+      <div className="mx-auto w-full max-w-5xl">
+        <motion.header
+          className="mb-6 md:mb-8"
+          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
         >
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-            Let's Connect
-          </h2>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Ready to bring your ideas to life? Let's discuss how we can work together to create something amazing.
+          <p className="text-2xs font-medium uppercase tracking-wide text-ink-faint">
+            {contactHeading}
           </p>
-        </motion.div>
+          <h2 className="mt-1.5 text-xl font-semibold text-ink md:text-2xl">Get in touch</h2>
+          <p className="mt-2 max-w-prose text-base text-ink-muted">
+            {contactIntro}
+            <SecretMarker emoji={SECRET_MARKER} onFind={onEmojiClick} found={markerFound} />
+          </p>
+        </motion.header>
 
-        <div className="grid lg:grid-cols-2 gap-12">
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-8"
-          >
-            <div>
-              <h3 className="text-2xl font-bold text-white mb-6">Get in Touch</h3>
-              <div className="space-y-4">
-                <div className="flex items-center gap-4 text-gray-300">
-                  <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg flex items-center justify-center">
-                    <Mail size={20} />
-                  </div>
-                  <div>
-                    <p className="font-semibold">Email</p>
-                    <p>kashdzn@outlook.com</p>
-                  </div>
+        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+          {/* ---------------------------------------------------------- *
+           * Left pane — inspector rows
+           * ---------------------------------------------------------- */}
+          <div className="rounded-md border border-line bg-panel">
+            <div className="flex h-9 items-center gap-2 border-b border-line bg-elevated px-3">
+              <span className="text-2xs font-medium uppercase tracking-wide text-ink-faint">
+                Details
+              </span>
+            </div>
+
+            <div className="p-4">
+              <dl>
+                {contactChannels.map((channel) => {
+                  const Icon = CHANNEL_ICONS[channel.kind];
+                  return (
+                    <div key={channel.kind} className={rowClass}>
+                      <dt className={keyClass}>
+                        <Icon
+                          className="h-3.5 w-3.5 shrink-0"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        {channel.label}
+                      </dt>
+                      <dd className={valueClass}>
+                        {channel.href ? (
+                          <a href={channel.href} className={INLINE_LINK}>
+                            {channel.value}
+                          </a>
+                        ) : (
+                          channel.value
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+
+                <div className={rowClass}>
+                  <dt className={keyClass}>
+                    <Globe className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    Site
+                  </dt>
+                  <dd className={valueClass}>
+                    <a
+                      href={profile.siteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={INLINE_LINK}
+                    >
+                      {siteMeta.domain}
+                    </a>
+                  </dd>
                 </div>
-                <div className="flex items-center gap-4 text-gray-300">
-                  <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg flex items-center justify-center">
-                    <Phone size={20} />
-                  </div>
-                  <div>
-                    <p className="font-semibold">Phone</p>
-                    <p> +44 7342 920045</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 text-gray-300">
-                  <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg flex items-center justify-center">
-                    <MapPin size={20} />
-                  </div>
-                  <div>
-                    <p className="font-semibold">Location</p>
-                    <p>Manchester, United Kingdom</p>
-                  </div>
+              </dl>
+
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="text-2xs font-medium uppercase tracking-wide text-ink-faint">
+                  Profiles
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {socials.map((social) => {
+                    const Icon = SOCIAL_ICONS[social.platform];
+                    return (
+                      <a
+                        key={social.platform}
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-line bg-elevated px-3 text-sm font-medium text-ink transition-colors duration-120 hover:border-line-strong hover:bg-hover md:h-8"
+                      >
+                        <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        {social.label}
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Social Links */}
-            <div>
-              <h4 className="text-lg font-semibold text-white mb-4">Follow Me</h4>
-              <div className="flex gap-4">
-                <a
-                  href="https://github.com/KashBuilds"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-12 h-12 bg-gray-800 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-purple-600 rounded-lg flex items-center justify-center text-gray-300 hover:text-white transition-all transform hover:scale-110"
-                >
-                  <Github size={20} />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/kashif-hussain-11b17a263/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-12 h-12 bg-gray-800 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-purple-600 rounded-lg flex items-center justify-center text-gray-300 hover:text-white transition-all transform hover:scale-110"
-                >
-                  <Linkedin size={20} />
-                </a>
-              </div>
+          {/* ---------------------------------------------------------- *
+           * Right pane — compose window
+           * ---------------------------------------------------------- */}
+          <div className="rounded-md border border-line bg-panel">
+            <div className="flex h-9 items-center gap-2 border-b border-line bg-elevated px-3">
+              <Send className="h-3.5 w-3.5 shrink-0 text-ink-faint" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-2xs font-medium uppercase tracking-wide text-ink-faint">
+                New message
+              </span>
             </div>
-          </motion.div>
 
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <form ref={form} onSubmit={sendEmail} className="space-y-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
-                  Name
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent text-white placeholder-gray-400"
-                  placeholder="Your name"
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent text-white placeholder-gray-400"
-                  placeholder="your.email@example.com"
-                />
-              </div>
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={5}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent text-white placeholder-gray-400 resize-none"
-                  placeholder="Tell me about your project..."
-                />
-              </div>
+            <form ref={form} onSubmit={sendEmail} className="space-y-4 p-4">
+              {!IS_CONFIGURED && (
+                <p className="rounded-sm border border-line border-l-2 border-l-warn bg-panel px-3 py-2 text-xs text-ink">
+                  Sending is unavailable at the moment. Email{' '}
+                  <a href={`mailto:${profile.email}`} className={INLINE_LINK}>
+                    {profile.email}
+                  </a>{' '}
+                  and it reaches me the same way.
+                </p>
+              )}
+
+              {contactFields.map((field) => {
+                const id = `contact-${field.name}`;
+                return (
+                  <div key={field.name}>
+                    <label
+                      htmlFor={id}
+                      className="mb-1.5 block text-2xs font-medium uppercase tracking-wide text-ink-faint"
+                    >
+                      {field.label}
+                    </label>
+                    {field.type === 'textarea' ? (
+                      <textarea
+                        id={id}
+                        name={field.name}
+                        rows={field.rows ?? 5}
+                        required={field.required}
+                        placeholder={field.placeholder}
+                        disabled={isBusy}
+                        className={`${FIELD_BASE} min-h-28 resize-y py-2 leading-6`}
+                      />
+                    ) : (
+                      <input
+                        id={id}
+                        name={field.name}
+                        type={field.type}
+                        required={field.required}
+                        placeholder={field.placeholder}
+                        autoComplete={AUTOCOMPLETE[field.name]}
+                        disabled={isBusy}
+                        className={`${FIELD_BASE} h-11 md:h-9`}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+
               <button
                 type="submit"
                 disabled={status !== 'idle'}
-                className={`w-full px-8 py-3 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-2 ${
-                  status === 'success'
-                    ? 'bg-gradient-to-r from-green-500 to-emerald-600'
-                    : status === 'error'
-                    ? 'bg-gradient-to-r from-red-500 to-pink-600'
-                    : 'bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 shadow-cyan-500/25'
-                } disabled:opacity-70 disabled:cursor-not-allowed`}
+                aria-busy={isBusy}
+                className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-120 disabled:cursor-not-allowed md:h-9 ${SUBMIT_STATE_CLASSES[status]}`}
               >
-                {buttonContent[status]}
+                <StatusIcon
+                  className={`h-4 w-4 shrink-0${isBusy ? ' animate-spin' : ''}`}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                {contactStatusLabels[status]}
               </button>
+
+              {/* Announced to screen readers; height reserved so the panel
+                  does not jump when a result arrives. */}
+              <div aria-live="polite" className="min-h-4">
+                {statusMessage && (
+                  <p
+                    className={`flex items-start gap-1.5 rounded-sm border border-line bg-panel px-3 py-2 text-xs text-ink ${
+                      status === 'success' ? 'border-l-2 border-l-ok' : 'border-l-2 border-l-danger'
+                    }`}
+                  >
+                    {status === 'success' ? (
+                      <Check
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <AlertTriangle
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="min-w-0">{statusMessage}</span>
+                  </p>
+                )}
+              </div>
             </form>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

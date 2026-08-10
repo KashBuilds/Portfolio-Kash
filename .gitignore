@@ -29,3 +29,6 @@ dist-ssr
 .env.*
 !/.env.example
 vite-env.d.ts
+
+# Claude Code local tooling (downloaded skill packs, settings)
+.claude/

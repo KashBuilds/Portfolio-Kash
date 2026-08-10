@@ -1,149 +1,180 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Moon, Sun, Linkedin, Github } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useReducedMotion } from 'framer-motion';
+import { ChevronRight, Folder, Home, Layers, Mail, User } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { navSections } from '../data/site';
+import { projectLabel, projectList } from '../data/projects';
+import type { ProjectId, SectionId } from '../types';
 
-interface NavigationProps {
-  isDarkMode: boolean;
-  toggleDarkMode: () => void;
+/**
+ * The sidebar navigation tree. Rendered twice by AppShell: once as the
+ * persistent desktop pane (`variant="sidebar"`) and once inside the sub-md
+ * slide-over drawer (`variant="drawer"`, taller rows for 44px touch targets).
+ *
+ * It owns nothing but its own disclosure state. Active section/project are
+ * passed in by the shell, which is the single place that tracks them.
+ */
+
+export interface NavigationProps {
+  /** Currently visible section on `/`. `null` on a project route. */
+  activeSection: SectionId | null;
+  /** Project id when on `/project/:projectId`, else `null`. */
+  activeProjectId: ProjectId | null;
+  /** Called after a nav item successfully navigates. The drawer closes on this. */
+  onNavigate?: () => void;
+  variant?: 'sidebar' | 'drawer';
 }
 
-const Navigation: React.FC<NavigationProps> = ({ isDarkMode, toggleDarkMode }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+const SECTION_ICONS: Record<SectionId, LucideIcon> = {
+  home: Home,
+  projects: Folder,
+  about: User,
+  tech: Layers,
+  contact: Mail
+};
+
+const ROW_BASE =
+  'group relative flex w-full items-center gap-2 rounded-md px-2.5 text-sm transition-colors duration-120';
+const ROW_IDLE = 'text-ink-muted hover:bg-hover hover:text-ink';
+const ROW_ACTIVE = 'bg-accent/12 font-medium text-link';
+
+function ActiveRail() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-accent"
+    />
+  );
+}
+
+const Navigation = ({
+  activeSection,
+  activeProjectId,
+  onNavigate,
+  variant = 'sidebar'
+}: NavigationProps) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
+  const [projectsOpen, setProjectsOpen] = useState(activeProjectId !== null);
 
+  // Opening a project from anywhere reveals it in the tree, the way a file
+  // browser reveals the selected file.
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    if (activeProjectId !== null) setProjectsOpen(true);
+  }, [activeProjectId]);
 
-  const navItems = [
-    { name: 'Home', href: '#home' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'About', href: '#about' },
-    { name: 'Tech', href: '#tech' },
-    { name: 'Contact', href: '#contact' }
-  ];
+  const rowSize = variant === 'drawer' ? 'min-h-11 py-2.5' : 'py-1.5';
+  const childRowSize = variant === 'drawer' ? 'min-h-11 py-2.5' : 'py-1.5';
+  const chevronSize = variant === 'drawer' ? 'h-11 w-11' : 'h-7 w-7';
 
+  /**
+   * Preserved verbatim from the previous top nav: scroll if the target exists
+   * on this route, otherwise route back to `/` carrying the anchor in
+   * `location.state.scrollTo` so App.tsx can finish the scroll after mount.
+   */
   const scrollToSection = (href: string) => {
     const element = document.querySelector(href);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false);
-    } else {
-      if (location.pathname !== '/') {
-        navigate('/', { state: { scrollTo: href } });
-        setIsMenuOpen(false);
-      }
+      element.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+      onNavigate?.();
+    } else if (location.pathname !== '/') {
+      navigate('/', { state: { scrollTo: href } });
+      onNavigate?.();
     }
   };
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-black/90 backdrop-blur-lg border-b border-cyan-500/20 shadow-lg shadow-cyan-500/10'
-          : 'bg-transparent'
-      }`}
-    >
-      <div className="container mx-auto px-6">
-        <div className="flex items-center justify-between h-16">
-          
-          {/* Logo */}
-          <motion.div
-            className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent cursor-pointer"
-            whileHover={{ scale: 1.05 }}
-            onClick={() => scrollToSection('#home')}
-          >
-            Kash Builds
-          </motion.div>
+    <nav aria-label="Sections" className="flex flex-col gap-0.5 px-2">
+      {navSections.map((section) => {
+        const Icon = SECTION_ICONS[section.id];
+        const isActive = activeSection === section.id;
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <motion.button
-                key={item.name}
-                onClick={() => scrollToSection(item.href)}
-                className="text-gray-300 hover:text-cyan-400 transition-colors relative group"
-                whileHover={{ scale: 1.05 }}
+        if (section.id !== 'projects') {
+          return (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => scrollToSection(section.href)}
+              aria-current={isActive ? 'true' : undefined}
+              className={`${ROW_BASE} ${rowSize} ${isActive ? ROW_ACTIVE : ROW_IDLE}`}
+            >
+              {isActive && <ActiveRail />}
+              <Icon
+                aria-hidden="true"
+                strokeWidth={1.75}
+                className={`h-4 w-4 shrink-0 ${isActive ? 'text-accent' : 'text-ink-faint'}`}
+              />
+              <span className="min-w-0 flex-1 truncate text-left">{section.label}</span>
+            </button>
+          );
+        }
+
+        return (
+          <div key={section.id}>
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => setProjectsOpen((open) => !open)}
+                aria-expanded={projectsOpen}
+                aria-controls="sidebar-projects"
+                aria-label={projectsOpen ? 'Collapse project list' : 'Expand project list'}
+                className={`inline-flex shrink-0 items-center justify-center rounded-md text-ink-faint transition-colors duration-120 hover:bg-hover hover:text-ink ${chevronSize}`}
               >
-                {item.name}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-cyan-400 transition-all group-hover:w-full"></span>
-              </motion.button>
-            ))}
-          </div>
-
-          {/* Controls */}
-          <div className="flex items-center space-x-4">
-            <motion.a
-              href="https://www.linkedin.com/in/kashif-hussain-11b17a263/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-gray-300 hover:text-cyan-400 transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <Linkedin size={20} />
-            </motion.a>
-            <motion.a
-              href="https://github.com/KashBuilds"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-gray-300 hover:text-cyan-400 transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <Github size={20} />
-            </motion.a>
-            {/* Mobile Menu Button */}
-            <motion.button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 text-gray-300 hover:text-cyan-400 transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </motion.button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-black/95 backdrop-blur-lg border-t border-cyan-500/20"
-          >
-            <div className="container mx-auto px-6 py-4">
-              <div className="flex flex-col space-y-4">
-                {navItems.map((item, index) => (
-                  <motion.button
-                    key={item.name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    onClick={() => scrollToSection(item.href)}
-                    className="text-left text-gray-300 hover:text-cyan-400 transition-colors py-2"
-                  >
-                    {item.name}
-                  </motion.button>
-                ))}
-              </div>
+                <ChevronRight
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className={`h-3.5 w-3.5 transition-transform duration-120 ${
+                    projectsOpen ? 'rotate-90' : ''
+                  }`}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection(section.href)}
+                aria-current={isActive ? 'true' : undefined}
+                className={`${ROW_BASE} ${rowSize} ${isActive ? ROW_ACTIVE : ROW_IDLE}`}
+              >
+                {isActive && <ActiveRail />}
+                <Icon
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className={`h-4 w-4 shrink-0 ${isActive ? 'text-accent' : 'text-ink-faint'}`}
+                />
+                <span className="min-w-0 flex-1 truncate text-left">{section.label}</span>
+              </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+
+            {projectsOpen && (
+              <ul id="sidebar-projects" className="mt-0.5 flex flex-col gap-0.5">
+                {projectList.map((project) => {
+                  const isCurrent = activeProjectId === project.id;
+                  return (
+                    <li key={project.id}>
+                      <Link
+                        to={`/project/${project.id}`}
+                        onClick={() => onNavigate?.()}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        className={`${ROW_BASE} ${childRowSize} pl-7 ${
+                          isCurrent ? ROW_ACTIVE : ROW_IDLE
+                        }`}
+                      >
+                        {isCurrent && <ActiveRail />}
+                        <span className="min-w-0 flex-1 truncate">{projectLabel(project)}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </nav>
   );
 };
 
