@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
-import { ChevronRight, Folder, Home, Layers, Mail, User } from 'lucide-react';
+import { ChevronRight, Folder, Home, Layers, Mail, User, Lightbulb } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { navSections } from '../data/site';
 import { projectLabel, projectList } from '../data/projects';
@@ -29,6 +29,7 @@ export interface NavigationProps {
 const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   home: Home,
   projects: Folder,
+  ideas: Lightbulb,
   about: User,
   tech: Layers,
   contact: Mail

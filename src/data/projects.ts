@@ -19,15 +19,17 @@ export const projects: Record<ProjectId, Project> = {
     id: 'pomegranate-dashboard',
     title: 'Pomegranate Dashboard',
     shortTitle: 'Pomegranate',
-    date: 'Since April 2026',
-    oneLiner: 'A bespoke CRM and operations dashboard for a property management business',
+    date: 'Apr to Nov 2026',
+    oneLiner: 'The operations platform a property management team ran on every day, built and rolled out by me',
     // Internal client system: screenshots are deliberately withheld, not missing.
     classified: true,
     description: [
       "Pomegranate manages a residential and commercial portfolio, and most of the work lived in spreadsheets, inboxes and people's heads. The dashboard replaces that with one place to see properties, tenancies, compliance and the jobs currently in flight.",
       "I designed and built it around how the team actually works rather than how a generic CRM expects them to. Property records, contacts and documents sit together, and the recurring work (inspections, maintenance, compliance deadlines) is tracked in the same system instead of being chased over email.",
       "The second half of the project is automation. Repetitive admin and document generation are handled by AI-assisted tooling, so routine letters and reports are drafted from data already in the system rather than retyped by hand.",
-      "It is used daily by the business and grows in whichever direction the team pushes it. Most features started as someone saying a job took too long."
+      "Alongside it I built a maintenance app for tenants. They sign in with an emailed code, report a repair with photos or video (drafts save offline if the signal drops) and follow it through chat, with tenancy details synced from the dashboard every night. Repairs arrive with the evidence already attached instead of over a string of phone calls.",
+      "The biggest single piece was an in-house rent ledger. It replaced a paid property management system costing about £3,000 a year and turned daily rent allocation from up to an hour per person into around 10 minutes, with a person checking only the items it flagged.",
+      "By the time I left it was used daily by around 15 staff. Most features started as someone saying a job took too long, and I treated rollout as part of the build: training people, adjusting to feedback and only retiring the old spreadsheet once the team trusted the new tool."
     ],
     techStack: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Tailwind CSS', 'OpenAI API'],
     challenges: [
@@ -45,7 +47,66 @@ export const projects: Record<ProjectId, Project> = {
     status: 'live',
     why: 'One place the whole property business works from, instead of eleven spreadsheets',
     tags: ['CRM', 'PropTech', 'Internal Tools', 'Automation'],
-    easterEgg: 'The only project here whose users sit in the same office as me.'
+    easterEgg: 'About 15 daily users and one retired £3k-a-year subscription.'
+  },
+
+  'kashweb': {
+    id: 'kashweb',
+    title: 'Kashweb',
+    date: 'Since July 2026',
+    oneLiner: 'My own web design studio: fixed-price websites for local trades, sold with a demo of their own site',
+    heroImage: '/kashweb-hero.jpg',
+    description: [
+      'Kashweb is a small web design business I run: one-page websites for Greater Manchester tradespeople at a fixed £300, with an optional monthly care plan.',
+      'The sales process is the interesting part. Each prospect gets a personalised pitch page and a working demo of their own website, built from their real reviews and business details. Adding a new prospect means adding one data file, so a tailored demo takes minutes rather than days.',
+      'The site is fully static on Next.js, with no database or CMS, because "your site will be fast" is part of the pitch. It scores in the high 90s on Lighthouse mobile.'
+    ],
+    techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Vercel', 'JSON-LD'],
+    challenges: [
+      {
+        problem: 'A generic agency homepage gives a busy tradesperson no reason to reply',
+        solution: 'Built a template that generates a pitch page and a demo of their own site from one data file, so the first message already shows them the finished product'
+      },
+      {
+        problem: 'Research produced by AI tools tends to invent reviews and details',
+        solution: 'Wrote a research brief that only accepts verbatim reviews and marks anything unverified as unknown, so no demo ever shows a made-up fact'
+      }
+    ],
+    screenshots: [],
+    reflection: 'Building the site took a few weeks. Selling it is the harder and more useful skill, and the first lesson came quickly: a trade with 130 five-star reviews and no website often already has all the work it needs.',
+    status: 'live',
+    liveUrl: 'https://kashweb.co.uk',
+    why: 'Local trades deserve a fast site without agency prices',
+    tags: ['Business', 'Next.js', 'Web Design', 'Sales'],
+    easterEgg: 'Every prospect sees their own website before they see a price.'
+  },
+
+  'showmode': {
+    id: 'showmode',
+    title: 'SHOWMODE',
+    date: 'November 2026',
+    oneLiner: 'A concept for a magnetic display that shows a car\'s build sheet at car meets',
+    heroImage: '/showmode-poster.jpg',
+    heroVideo: '/showmode-film.mp4',
+    description: [
+      'At car meets people walk round a car asking the same three questions: what has been done to it, what does it make and who owns it. SHOWMODE answers them while the owner is elsewhere. It is a round screen that clicks magnetically onto a ring on the windscreen or rear screen and shows the build sheet, the numbers and a QR code to the owner\'s socials.',
+      'You change what it shows from your phone, and it blanks itself as soon as the car moves, so it is never a distraction on the road.',
+      'For now it is a concept, not a product. I built the 3D model in the browser with Three.js and rendered the 48-second launch film from code, so the car, the paint and the owner\'s handle can be swapped with a URL parameter.',
+      'The plan is to validate before building any hardware: post the film in owners\' groups, count the people asking where to buy, then run a small paid test with a pass mark agreed in advance.'
+    ],
+    techStack: ['Three.js', 'JavaScript', 'WebGL', 'Product design'],
+    challenges: [
+      {
+        problem: 'The first version was an air-vent gauge, a space one brand already dominates',
+        solution: 'Redesigned it as a round puck on a magnetic windscreen ring, which also lets the screen face outwards to people walking past'
+      }
+    ],
+    screenshots: [],
+    reflection: 'The discipline here is not building it. A render costs nothing and a production run costs a lot, so evidence decides whether it ever becomes a physical product.',
+    status: 'ongoing',
+    why: 'Your build sheet, on display',
+    tags: ['Product', 'Hardware', '3D', 'Concept'],
+    easterEgg: 'The launch film is a web page. Change the URL and it renders a different car.'
   },
 
   'tradingintent': {
@@ -305,17 +366,17 @@ export const projects: Record<ProjectId, Project> = {
     status: 'live',
     codeUrl: 'https://github.com/KashBuilds/BonkChain-Kash',
     devLog: "While testing, I noticed the UI was lagging when rendering too many tokens. I restructured the layout using virtual lists and reduced unnecessary re-renders - the difference in speed was immediate..",
-    why: 'Exclusive screener for Bonk ecosystem - because memes matter',
+    why: 'A focused screener for one launchpad, built on unreliable data',
     tags: ['Cryptocurrency', 'Bonk', 'API', 'Tracker'],
-    easterEgg: 'Find a token with "bonk" in its name that actually rugs... if you dare'
+    easterEgg: 'Most of the work was making missing data look complete without inventing any.'
   },
 
   'ai-twitter-agent': {
     id: 'ai-twitter-agent',
     title: 'AI Twitter Agent Experiment',
     shortTitle: 'AI Twitter Agent',
-    date: 'Since 2026',
-    oneLiner: 'A live study of AI-run accounts and what actually gets a response',
+    date: '2025',
+    oneLiner: 'A study of AI-run accounts and what actually gets a response',
     description: [
       'This is an experiment rather than a product: a set of AI bots powered by GPT-4, Claude and Grok, posting on Twitter/X to test growth strategies and behavioural dynamics in public.',
       'Each account runs a different model and a different strategy, so the comparison is between approaches rather than between one account and nothing. The output is notes: what gets replies, what gets ignored and how much of engagement is timing rather than content.',
@@ -323,8 +384,8 @@ export const projects: Record<ProjectId, Project> = {
     ],
     techStack: ['Python', 'OpenAI API', 'Claude API', 'Grok API', 'Twitter/X API'],
     screenshots: [],
-    reflection: 'Running models side by side makes their differences obvious in a way that reading about them does not. The experiment is still going, and the honest finding so far is that consistency matters more than cleverness.',
-    status: 'ongoing',
+    reflection: 'Running models side by side makes their differences obvious in a way that reading about them does not. The honest finding was that consistency matters more than cleverness.',
+    status: 'completed',
     why: 'Running the experiment in public beats guessing how the algorithm works',
     tags: ['AI', 'GPT-4', 'Claude', 'Research'],
     easterEgg: 'Three models, one feed and a lot of notes about what people respond to.'
@@ -388,14 +449,16 @@ export const projects: Record<ProjectId, Project> = {
  */
 export const projectOrder: ProjectId[] = [
   'pomegranate-dashboard',
-  'tradingintent',
+  'kashweb',
   'clarity',
-  'gramchain',
+  'showmode',
+  'cyber',
   'plan-landlords',
+  'tradingintent',
   'coinvert',
+  'gramchain',
   'bonkchain',
-  'ai-twitter-agent',
-  'cyber'
+  'ai-twitter-agent'
 ];
 
 /** The same records as `projects`, already in `projectOrder`. */

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import AppShell from './components/AppShell';
 import TerminalHero from './components/TerminalHero';
 import ProjectsSection from './components/ProjectsSection';
+import IdeasSection from './components/IdeasSection';
 import AboutSection from './components/AboutSection';
 import TechStack from './components/TechStack';
 import ContactSection from './components/ContactSection';
@@ -34,6 +35,7 @@ function HomePage({
           ☕ About, 🚀 Contact. All three must be clicked to unlock. */}
       <TerminalHero onEmojiClick={onEmojiClick} clickedEmojis={clickedEmojis} />
       <ProjectsSection />
+      <IdeasSection />
       <AboutSection onEmojiClick={onEmojiClick} clickedEmojis={clickedEmojis} />
       <TechStack />
       <ContactSection onEmojiClick={onEmojiClick} clickedEmojis={clickedEmojis} />

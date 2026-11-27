@@ -9,6 +9,7 @@ import type {
   ExperienceEntry,
   HeroContent,
   HiddenPageContent,
+  Idea,
   InfoRow,
   NavSection,
   Philosophy,
@@ -30,13 +31,14 @@ export const siteMeta: SiteMeta = {
   brand: 'Kash',
   domain: 'kashbuilds.com',
   description:
-    'Portfolio of Kashif Hussain, software developer working on AI tooling, internal systems and PropTech.'
+    'Portfolio of Kashif Hussain, developer working on AI adoption, internal systems and automation.'
 };
 
 /** Sidebar / drawer navigation. Ids match the `#` anchors in the DOM. */
 export const navSections: NavSection[] = [
   { id: 'home', label: 'Overview', href: '#home' },
   { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'ideas', label: 'Ideas', href: '#ideas' },
   { id: 'about', label: 'About', href: '#about' },
   { id: 'tech', label: 'Stack', href: '#tech' },
   { id: 'contact', label: 'Contact', href: '#contact' }
@@ -49,9 +51,9 @@ export const navSections: NavSection[] = [
 export const profile: Profile = {
   name: 'Kashif Hussain',
   shortName: 'Kash',
-  title: 'Software Developer · AI & PropTech',
-  role: 'Trainee Property Manager & AI Lead',
-  company: 'Pomegranate Property Management',
+  title: 'Developer · AI & Automation',
+  role: 'Open to work, available January 2027',
+  company: 'Previously Pomegranate Property Management',
   location: 'Manchester, United Kingdom',
   email: 'kashdzn@outlook.com',
   phone: '+44 7342 920045',
@@ -60,7 +62,7 @@ export const profile: Profile = {
   github: 'https://github.com/KashBuilds',
   linkedin: 'https://www.linkedin.com/in/kashif-hussain-11b17a263/',
   summary:
-    'First-Class Cyber Security and Web Programming graduate, building AI-powered applications, full-stack web apps and PropTech tools. I work on internal business systems, workflow automation and web platforms that solve real operational problems, currently as Trainee Property Manager and AI Lead at Pomegranate Property Management.'
+    'First-Class Cyber Security and Web Programming graduate who builds AI-powered internal systems, workflow automation and web platforms that solve real operational problems. Most recently Trainee Property Manager and AI Lead at Pomegranate Property Management.'
 };
 
 export const socials: SocialLink[] = [
@@ -75,18 +77,19 @@ export const socials: SocialLink[] = [
 export const hero: HeroContent = {
   eyebrow: 'Overview',
   name: 'Kashif Hussain',
-  title: 'Software Developer · AI & PropTech',
+  title: 'Developer · AI & Automation',
   tagline: 'I build internal systems, AI tooling and web apps that people use at work every day.',
   intro: [
-    'First-Class Cyber Security and Web Programming graduate. At Pomegranate Property Management I am Trainee Property Manager and AI Lead, which in practice means I build the CRM, the dashboards and the automation the business runs on.',
-    'Outside that I ship my own things: trading tools, on-chain apps and AI assistants. Most of them exist because I wanted the thing to exist and nobody had built it the way I wanted it.'
+    'First-Class Cyber Security and Web Programming graduate. Until November 2026 I was Trainee Property Manager and AI Lead at Pomegranate Property Management, where I designed and built the operations platform the team ran on every day and retired the paid system it replaced.',
+    'I also run Kashweb, a small web design studio for local trades, and ship my own tools. I am looking for my next role in IT delivery, AI adoption or internal systems, available from January 2027.'
   ],
   facts: [
-    { label: 'Role', value: 'Trainee Property Manager & AI Lead' },
-    { label: 'Company', value: 'Pomegranate Property Management' },
+    { label: 'Previously', value: 'AI Lead, Pomegranate Property Management' },
+    { label: 'Business', value: 'Kashweb, web design for local trades' },
+    { label: 'Available', value: 'January 2027' },
     { label: 'Location', value: 'Manchester, United Kingdom' },
     { label: 'Degree', value: 'BSc Cyber Security with Web Programming, First Class' },
-    { label: 'Focus', value: 'AI tooling, internal systems, PropTech' }
+    { label: 'Focus', value: 'AI adoption, internal systems, delivery' }
   ],
   primaryCta: { label: 'View projects', href: '#projects' },
   secondaryCta: { label: 'Get in touch', href: '#contact' }
@@ -100,6 +103,61 @@ export const profileRows: InfoRow[] = [
   { label: 'Location', value: profile.location },
   { label: 'Email', value: profile.email },
   { label: 'Site', value: siteMeta.domain }
+];
+
+/* ------------------------------------------------------------------ *
+ * Ideas
+ * ------------------------------------------------------------------ */
+
+export const ideasHeading = 'Parked ideas';
+
+export const ideasIntro =
+  'I have more ideas than time, so every one gets written down with the evidence that would justify building it. Nothing gets built until something real backs it up: replies, conversations or money. These are a few that are parked, and the thinking behind them.';
+
+export const ideas: Idea[] = [
+  {
+    id: 'guarda',
+    name: 'Guarda',
+    oneLiner:
+      'A plug-in box that tells a household, in plain English, when something new or suspicious joins their network.',
+    thinking:
+      'The average home now has dozens of connected devices and nobody in the house knows what half of them are. The tools that exist are built for people who already understand networking. The idea was a small device and an app, with AI explaining each alert in one sentence.',
+    whyParked:
+      'Firewalla and Fing already serve enthusiasts, consumer security hardware has a history of companies shutting down, and I have no evidence that ordinary households would pay a monthly fee.',
+    test: 'A free new-device alert that runs on a laptop. If people leave it switched on, the hardware is worth building.'
+  },
+  {
+    id: 'looperly',
+    name: 'Looperly',
+    oneLiner:
+      'An AI receptionist that answers the calls, texts and WhatsApps a tradesperson misses while they are on a job, and books the work in.',
+    thinking:
+      'Trades work with their hands full. A missed call is often a lost job, because the customer simply rings the next number on the list.',
+    whyParked:
+      'It works better as an add-on than a starting product. It needs a base of trades who already trust me with their website.',
+    test: 'Offer it to the first five Kashweb clients and see who pays for it.'
+  },
+  {
+    id: 'clarity-glasses',
+    name: 'Clarity on glasses',
+    oneLiner:
+      'My sign language recognition project moved onto smart glasses, so a hearing person sees live captions of what is being signed.',
+    thinking:
+      'Clarity runs on a laptop webcam, which puts a screen between two people. Glasses would keep the conversation face to face.',
+    whyParked:
+      'Running recognition fast enough on wearable hardware is a research problem, and it needs deaf signers shaping it from the start rather than having it built for them.',
+    test: 'Talk to deaf signers about whether they would want it at all, before touching any hardware.'
+  },
+  {
+    id: 'tapi',
+    name: 'TAPI',
+    oneLiner: 'Point it at a website and get back a typed API for the data on that page.',
+    thinking:
+      'A lot of useful data sits on websites with no API, so every integration starts with a scraper somebody has to maintain. I built the engine that learns a page and returns structured data.',
+    whyParked:
+      'Scraping sits in a legal grey area that changes from site to site, and I have not shown that developers would pay for it rather than write their own scraper.',
+    test: 'Ten developers paying for access before any more work on the engine.'
+  }
 ];
 
 /* ------------------------------------------------------------------ *
@@ -132,7 +190,7 @@ export const aboutParagraphs: RichParagraph[] = [
   [
     {
       kind: 'text',
-      text: 'Right now most of my time goes on AI agents and the systems a property business actually runs on: compliance tracking, inspections, maintenance and the reporting around them.'
+      text: 'Most recently that meant the systems a property business actually runs on: rent allocation, compliance tracking, inspections and maintenance. The part I enjoy most is the step after the build, getting a team to trust a new tool and actually change how they work.'
     }
   ]
 ];
@@ -175,11 +233,12 @@ export const experience: ExperienceEntry[] = [
     title: 'Trainee Property Manager & AI Lead',
     org: 'Pomegranate Property Management',
     start: 'April 2026',
-    end: 'Present',
+    end: 'November 2026',
     summary:
-      'Supporting the management of a residential and commercial property portfolio while developing AI solutions and internal systems to improve business efficiency.',
+      'Managed a residential and commercial property portfolio while leading AI adoption and building the internal systems the business ran on.',
     bullets: [
-      'Designed and implemented a custom CRM and operational dashboard to centralise property management workflows.',
+      'Designed and built a custom CRM and operations dashboard used daily by around 15 staff, centralising property management workflows.',
+      'Built an in-house rent ledger that replaced a paid property management system (about £3,000 a year) and cut daily rent allocation from up to an hour per person to around 10 minutes.',
       'Spearheaded AI adoption across the business, automating repetitive administrative tasks and document generation.',
       'Collaborated with senior management to identify operational bottlenecks and deliver technology-led process improvements.',
       'Developed internal tools using AI to streamline compliance tracking, inspections and maintenance workflows.'
@@ -196,7 +255,8 @@ export const experience: ExperienceEntry[] = [
       'Built Intent, a tool for tracking trading psychology and execution reasoning.',
       'Developed Rayna, an AI assistant guiding users through on-chain tools.',
       'Created GramChain, a blockchain-style social app with a mock explorer.',
-      'Running an AI Twitter Agent Experiment, a live study using GPT-4, Claude and Grok-powered bots to test growth strategies and behavioural dynamics on social media.',
+      'Started Kashweb, a web design studio for local trades with personalised pitch pages and live demos built from each business\'s real reviews.',
+      'Ran an AI Twitter Agent Experiment, a study using GPT-4, Claude and Grok-powered bots to test growth strategies and behavioural dynamics on social media.',
       'Stack includes Supabase, Flask, Solana, OpenAI APIs, Tailwind and Framer.'
     ]
   },

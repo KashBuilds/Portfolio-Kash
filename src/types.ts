@@ -14,7 +14,7 @@
  * ------------------------------------------------------------------ */
 
 /** Section anchor ids. These map 1:1 to the `#` anchors in the DOM. */
-export type SectionId = 'home' | 'projects' | 'about' | 'tech' | 'contact';
+export type SectionId = 'home' | 'projects' | 'ideas' | 'about' | 'tech' | 'contact';
 
 export interface NavSection {
   id: SectionId;
@@ -51,6 +51,8 @@ export type ProjectStatus = 'live' | 'completed' | 'ongoing' | 'archived';
  */
 export type ProjectId =
   | 'pomegranate-dashboard'
+  | 'kashweb'
+  | 'showmode'
   | 'tradingintent'
   | 'clarity'
   | 'gramchain'
@@ -330,3 +332,17 @@ export interface SiteMeta {
  * ------------------------------------------------------------------ */
 
 export type ThemeMode = 'light' | 'dark';
+
+/** A parked idea shown in the Ideas section: the thinking, not a product. */
+export interface Idea {
+  id: string;
+  name: string;
+  /** One sentence: what it is. */
+  oneLiner: string;
+  /** Why it seemed worth doing. */
+  thinking: string;
+  /** Honest reason it is not being built right now. */
+  whyParked: string;
+  /** The cheapest piece of evidence that would justify building it. */
+  test: string;
+}
