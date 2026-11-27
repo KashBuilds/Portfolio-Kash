@@ -109,6 +109,67 @@ export const projects: Record<ProjectId, Project> = {
     easterEgg: 'The launch film is a web page. Change the URL and it renders a different car.'
   },
 
+  'msk': {
+    id: 'msk',
+    title: 'MSK Electrical Contractors',
+    shortTitle: 'MSK Electrical',
+    date: 'October 2026',
+    oneLiner: 'A website for an NICEIC-approved electrician in Bradford, built through Kashweb',
+    heroImage: '/client-msk.jpg',
+    description: [
+      'MSK is an electrical contractor covering Bradford and West Yorkshire. The brief was simple: make the phone ring. Every section of the site leads back to a call or a WhatsApp message, and the number sits in the header the whole way down the page.',
+      'Before designing anything I researched the business: its services, accreditations, coverage area and real customer reviews, so the site uses their own words and verified details rather than stock filler. Along the way I flagged a few problems with their old site to the owner, including a placeholder phone number on the main call button.',
+      'The hero is a 3D lightning-bolt-and-roof mark built in Three.js, with smooth scrolling and scroll-driven animation, kept light enough to load quickly on a phone.'
+    ],
+    techStack: ['HTML', 'CSS', 'JavaScript', 'Three.js', 'GSAP', 'Vercel'],
+    screenshots: [],
+    reflection: 'For a trade, the website has one job. Every design decision came back to whether it made calling easier.',
+    status: 'live',
+    liveUrl: 'https://msk-nu.vercel.app',
+    why: 'Turn a good local reputation into phone calls',
+    tags: ['Client', 'Web Design', 'Three.js', 'Kashweb'],
+    easterEgg: 'The reviews on the site are real ones, word for word.'
+  },
+
+  'lp-developments': {
+    id: 'lp-developments',
+    title: 'LP Developments',
+    date: 'October 2026',
+    oneLiner: 'A website for a joiner covering renovations, roofing and landscaping across Halifax and Bradford',
+    heroImage: '/client-liam.jpg',
+    description: [
+      'LP Developments is run by Liam, a joiner by trade who takes on everything from bespoke joinery to full renovations, roofs and gardens. The site needed to feel as considered as his work, so it uses an editorial serif, a warm cream and gold palette and plenty of space.',
+      'Trades sell on before-and-after photos, so the work section is built around a drag-to-compare slider. On phones a fixed action bar keeps Call, WhatsApp and Quote one tap away wherever you are on the page.'
+    ],
+    techStack: ['HTML', 'CSS', 'JavaScript', 'GSAP', 'Lenis', 'Vercel'],
+    screenshots: [],
+    reflection: 'A premium look is mostly restraint: one typeface pairing, two colours and letting the photos of the work do the selling.',
+    status: 'live',
+    liveUrl: 'https://liam-website-three.vercel.app',
+    why: 'A craftsman\'s website that looks as good as the work',
+    tags: ['Client', 'Web Design', 'Kashweb'],
+    easterEgg: 'Drag the slider on the work section to see the before and after.'
+  },
+
+  'libertys': {
+    id: 'libertys',
+    title: 'Libertys',
+    date: 'September 2026',
+    oneLiner: 'A fashion design portfolio site for a designer\'s collection, with a 3D garment viewer',
+    heroImage: '/client-liberty.jpg',
+    description: [
+      'Libertys is a portfolio site for Liberty, a fashion designer, built to present one collection from concept through process to the finished lookbook.',
+      'The centrepiece is a 3D dress-stand section built in Three.js, alongside a custom loader, an animated wordmark that threads through a needle, a process timeline and a lightbox lookbook. It is plain HTML, CSS and JavaScript with no build step, so she can swap images and host it herself in a couple of minutes.'
+    ],
+    techStack: ['HTML', 'CSS', 'JavaScript', 'Three.js'],
+    screenshots: [],
+    reflection: 'Building for a designer is the opposite of building for a trade: the site is part of the work being judged, so the details carry more weight than the call to action.',
+    status: 'completed',
+    why: 'A collection deserves more than a PDF',
+    tags: ['Client', 'Portfolio', 'Three.js', 'Kashweb'],
+    easterEgg: 'The L in the wordmark is a needle, and the thread draws itself.'
+  },
+
   'tradingintent': {
     id: 'tradingintent',
     title: 'Intent',
@@ -450,7 +511,10 @@ export const projects: Record<ProjectId, Project> = {
 export const projectOrder: ProjectId[] = [
   'pomegranate-dashboard',
   'kashweb',
+  'msk',
+  'lp-developments',
   'clarity',
+  'libertys',
   'showmode',
   'cyber',
   'plan-landlords',

@@ -99,8 +99,8 @@ const ProjectsSection = () => {
           <p className="text-2xs font-medium uppercase tracking-wide text-ink-faint">Projects</p>
           <h2 className="mt-1.5 text-xl font-semibold text-ink md:text-2xl">Selected work</h2>
           <p className="mt-2 max-w-prose text-base text-ink-muted">
-            {projectList.length} things I have built: internal business systems, side projects and one
-            security assessment. Open any of them for the full write-up.
+            {projectList.length} things I have built: internal business systems, client websites, side
+            projects and one security assessment. Open any of them for the full write-up.
           </p>
         </header>
 
