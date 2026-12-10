@@ -125,7 +125,7 @@ export const projects: Record<ProjectId, Project> = {
     screenshots: [],
     reflection: 'For a trade, the website has one job. Every design decision came back to whether it made calling easier.',
     status: 'live',
-    liveUrl: 'https://msk-nu.vercel.app',
+    liveUrl: 'https://www.mskelectrical.co.uk',
     why: 'Turn a good local reputation into phone calls',
     tags: ['Client', 'Web Design', 'Three.js', 'Kashweb'],
     easterEgg: 'The reviews on the site are real ones, word for word.'
@@ -145,7 +145,7 @@ export const projects: Record<ProjectId, Project> = {
     screenshots: [],
     reflection: 'A premium look is mostly restraint: one typeface pairing, two colours and letting the photos of the work do the selling.',
     status: 'live',
-    liveUrl: 'https://liam-website-three.vercel.app',
+    liveUrl: 'https://www.lpdevelopments.uk',
     why: 'A craftsman\'s website that looks as good as the work',
     tags: ['Client', 'Web Design', 'Kashweb'],
     easterEgg: 'Drag the slider on the work section to see the before and after.'
@@ -164,7 +164,8 @@ export const projects: Record<ProjectId, Project> = {
     techStack: ['HTML', 'CSS', 'JavaScript', 'Three.js'],
     screenshots: [],
     reflection: 'Building for a designer is the opposite of building for a trade: the site is part of the work being judged, so the details carry more weight than the call to action.',
-    status: 'completed',
+    status: 'live',
+    liveUrl: 'https://www.libertiesdesigns.com',
     why: 'A collection deserves more than a PDF',
     tags: ['Client', 'Portfolio', 'Three.js', 'Kashweb'],
     easterEgg: 'The L in the wordmark is a needle, and the thread draws itself.'
